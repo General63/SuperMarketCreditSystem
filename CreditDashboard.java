@@ -1,0 +1,257 @@
+package supermarket.ui;
+
+import java.awt.*;
+import java.time.LocalDate;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
+import javax.swing.table.DefaultTableModel;
+import logic.*;
+
+public class CreditDashboard extends JFrame {
+
+    private CreditManager manager = new CreditManager();
+    private CreditAccount activeAccount = null;
+
+    // Zone 1: Top Search Bar
+    private JTextField txtSearchIDNumber = new JTextField(15);
+    private JButton btnSearch = new JButton("Search");
+    private JButton btnNewCustomer = new JButton("New Customer");
+
+    // Zone 2: Customer Balance Card
+    private JLabel lblName = new JLabel("---");
+    private JLabel lblLimit = new JLabel("---");
+    private JLabel lblDebt = new JLabel("---");
+    private JLabel lblAvailable = new JLabel("---");
+
+    // Zone 3: Tabs & History Table
+    private JTextField txtItems = new JTextField(15);
+    private JTextField txtSaleAmount = new JTextField(10);
+    private JButton btnConfirmSale = new JButton("Add To Debt");
+
+    private JTextField txtPayAmount = new JTextField(10);
+    private JComboBox<String> cmbPayMethod = new JComboBox<>(new String[]{"Cash", "M-Pesa", "Card"});
+    private JTextField txtRefCode = new JTextField(10);
+    private JButton btnConfirmPayment = new JButton("Record Payment");
+
+    private JTable tblHistory;
+
+    public CreditDashboard() {
+        setTitle("Supermarket Credit Management System");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(820, 560);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout(10, 10));
+        ((JPanel) getContentPane()).setBorder(new EmptyBorder(10, 10, 10, 10));
+
+        // --- ZONE 1: TOP SEARCH BAR ---
+        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        topPanel.setBorder(new TitledBorder("Customer Lookup"));
+        topPanel.add(btnNewCustomer);
+        topPanel.add(new JLabel("Phone / ID Number:"));
+        topPanel.add(txtSearchIDNumber);
+        topPanel.add(btnSearch);
+        add(topPanel, BorderLayout.NORTH);
+
+        // --- CENTER WRAPPER (ZONE 2 + ZONE 3) ---
+        JPanel centerWrapper = new JPanel(new BorderLayout(10, 10));
+
+        // ZONE 2: CUSTOMER BALANCE CARD
+        JPanel balancePanel = new JPanel(new GridLayout(2, 4, 10, 5));
+        balancePanel.setBorder(new TitledBorder("Customer Balance Summary"));
+        Font boldFont = new Font("Segoe UI", Font.BOLD, 16);
+
+        JLabel[] headers = {
+            new JLabel("Customer Name"),
+            new JLabel("Credit Limit"),
+            new JLabel("Current Debt"),
+            new JLabel("Available Credit")
+        };
+        for (JLabel h : headers) {
+            h.setFont(boldFont);
+            balancePanel.add(h);
+        }
+
+        JLabel[] values = {lblName, lblLimit, lblDebt, lblAvailable};
+        for (JLabel v : values) {
+            v.setFont(boldFont);
+            balancePanel.add(v);
+        }
+        centerWrapper.add(balancePanel, BorderLayout.NORTH);
+
+        // ZONE 3: BOTTOM WORKSPACE (TABS LEFT + TABLE RIGHT)
+        JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+        splitPane.setResizeWeight(0.38);
+
+        // Left: Tabbed Pane
+        JTabbedPane tabbedPane = new JTabbedPane();
+
+        // Tab 1: Credit Sale
+        JPanel salePanel = new JPanel(new GridBagLayout());
+        salePanel.setBorder(new EmptyBorder(10, 10, 10, 10));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(6, 6, 6, 6);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        gbc.gridx = 0; gbc.gridy = 0; salePanel.add(new JLabel("Items:"), gbc);
+        gbc.gridx = 1; gbc.gridy = 0; salePanel.add(txtItems, gbc);
+        gbc.gridx = 0; gbc.gridy = 1; salePanel.add(new JLabel("Sale Amount:"), gbc);
+        gbc.gridx = 1; gbc.gridy = 1; salePanel.add(txtSaleAmount, gbc);
+        gbc.gridx = 0; gbc.gridy = 2; gbc.gridwidth = 2; salePanel.add(btnConfirmSale, gbc);
+        tabbedPane.addTab("Credit Sale", salePanel);
+
+        // Tab 2: Repayment
+        JPanel payPanel = new JPanel(new GridBagLayout());
+        payPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
+        GridBagConstraints gbc2 = new GridBagConstraints();
+        gbc2.insets = new Insets(6, 6, 6, 6);
+        gbc2.fill = GridBagConstraints.HORIZONTAL;
+
+        gbc2.gridx = 0; gbc2.gridy = 0; payPanel.add(new JLabel("Amount:"), gbc2);
+        gbc2.gridx = 1; gbc2.gridy = 0; payPanel.add(txtPayAmount, gbc2);
+        gbc2.gridx = 0; gbc2.gridy = 1; payPanel.add(new JLabel("Method:"), gbc2);
+        gbc2.gridx = 1; gbc2.gridy = 1; payPanel.add(cmbPayMethod, gbc2);
+        gbc2.gridx = 0; gbc2.gridy = 2; payPanel.add(new JLabel("Ref Code:"), gbc2);
+        gbc2.gridx = 1; gbc2.gridy = 2; payPanel.add(txtRefCode, gbc2);
+        gbc2.gridx = 0; gbc2.gridy = 3; gbc2.gridwidth = 2; payPanel.add(btnConfirmPayment, gbc2);
+        tabbedPane.addTab("Repayment", payPanel);
+
+        splitPane.setLeftComponent(tabbedPane);
+
+        // Right: Non-Editable Transaction Table
+        String[] columns = {"Date", "Type", "Details", "Amount", "Balance After"};
+        DefaultTableModel tableModel = new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tblHistory = new JTable(tableModel);
+        JScrollPane tableScroll = new JScrollPane(tblHistory);
+        tableScroll.setBorder(new TitledBorder("Transaction History"));
+        splitPane.setRightComponent(tableScroll);
+
+        centerWrapper.add(splitPane, BorderLayout.CENTER);
+        add(centerWrapper, BorderLayout.CENTER);
+
+        // --- WIRE BUTTON ACTIONS ---
+        btnNewCustomer.addActionListener(e -> handleNewCustomer());
+        btnSearch.addActionListener(e -> handleSearch());
+        btnConfirmSale.addActionListener(e -> handleCreditSale());
+        btnConfirmPayment.addActionListener(e -> handleRepayment());
+
+        refreshScreen();
+    }
+
+    private void refreshScreen() {
+        DefaultTableModel model = (DefaultTableModel) tblHistory.getModel();
+        model.setRowCount(0);
+
+        if (activeAccount == null) {
+            lblName.setText("---");
+            lblLimit.setText("---");
+            lblDebt.setText("---");
+            lblAvailable.setText("---");
+            btnConfirmSale.setEnabled(false);
+            btnConfirmPayment.setEnabled(false);
+        } else {
+            lblName.setText(activeAccount.getCustomer().getFullName());
+            lblLimit.setText(String.valueOf(activeAccount.getCreditLimit()));
+            lblDebt.setText(String.valueOf(activeAccount.getCurrentDebt()));
+            lblAvailable.setText(String.valueOf(activeAccount.getAvailableCredit()));
+
+            btnConfirmSale.setEnabled(true);
+            btnConfirmPayment.setEnabled(true);
+
+            for (CreditTransaction tx : activeAccount.getHistory()) {
+                model.addRow(new Object[]{
+                    tx.getDate(),
+                    tx.getType(),
+                    tx.getDetails(),
+                    tx.getAmount(),
+                    tx.getBalanceAfter()
+                });
+            }
+        }
+    }
+
+    private void handleNewCustomer() {
+        String name = JOptionPane.showInputDialog(this, "Enter Full Name:");
+        if (name == null || name.trim().isEmpty()) return;
+
+        String phone = JOptionPane.showInputDialog(this, "Enter Phone Number:");
+        if (phone == null || phone.trim().isEmpty()) return;
+
+        String limitStr = JOptionPane.showInputDialog(this, "Enter Credit Limit:");
+        if (limitStr == null || limitStr.trim().isEmpty()) return;
+
+        try {
+            double limit = Double.parseDouble(limitStr.trim());
+            String id = "CUST-" + System.currentTimeMillis();
+            manager.registerNewAccount(id, name.trim(), phone.trim(), limit);
+            activeAccount = manager.findByPhone(phone.trim());
+            refreshScreen();
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Invalid number");
+        }
+    }
+
+    private void handleSearch() {
+        String phone = txtSearchIDNumber.getText().trim();
+        activeAccount = manager.findByPhone(phone);
+
+        if (activeAccount == null) {
+            JOptionPane.showMessageDialog(this, "Customer not found");
+        }
+        refreshScreen();
+    }
+
+    private void handleCreditSale() {
+        try {
+            double amount = Double.parseDouble(txtSaleAmount.getText().trim());
+            String items = txtItems.getText().trim();
+            String date = LocalDate.now().toString();
+
+            boolean ok = manager.recordCreditPurchase(
+                activeAccount.getCustomer().getPhoneNumber(), items, amount, date
+            );
+
+            if (!ok) {
+                JOptionPane.showMessageDialog(this, "Blocked: Exceeds Credit Limit!");
+            } else {
+                txtItems.setText("");
+                txtSaleAmount.setText("");
+                refreshScreen();
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Invalid number");
+        }
+    }
+
+    private void handleRepayment() {
+        try {
+            double amount = Double.parseDouble(txtPayAmount.getText().trim());
+            String method = cmbPayMethod.getSelectedItem().toString();
+            String ref = txtRefCode.getText().trim();
+            String date = LocalDate.now().toString();
+
+            boolean ok = manager.recordCustomerRepayment(
+                activeAccount.getCustomer().getPhoneNumber(), amount, method, ref, date
+            );
+
+            if (!ok) {
+                JOptionPane.showMessageDialog(this, "Blocked: Invalid payment amount!");
+            } else {
+                txtPayAmount.setText("");
+                txtRefCode.setText("");
+                refreshScreen();
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Invalid number");
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new CreditDashboard().setVisible(true));
+    }
+}
