@@ -9,11 +9,20 @@ public class CreditAccount {
     private double currentDebt;
     private List<CreditTransaction> history;
 
+    // 2-argument constructor (used when registering a new customer)
     public CreditAccount(Customer customer, double creditLimit) {
         this.customer = customer;
         this.creditLimit = creditLimit;
         this.currentDebt = 0.0;
         this.history = new ArrayList<>();
+    }
+
+    // 4-argument constructor (used by CreditDAO when loading from MySQL)
+    public CreditAccount(Customer customer, double creditLimit, double currentDebt, List<CreditTransaction> history) {
+        this.customer = customer;
+        this.creditLimit = creditLimit;
+        this.currentDebt = currentDebt;
+        this.history = (history != null) ? history : new ArrayList<>();
     }
 
     public Customer getCustomer() {
@@ -25,6 +34,10 @@ public class CreditAccount {
     }
 
     public double getCurrentDebt() {
+        return currentDebt;
+    }
+
+    public double getCurrentBalance() {
         return currentDebt;
     }
 
@@ -41,7 +54,7 @@ public class CreditAccount {
             return false;
         }
         currentDebt += amount;
-        history.add(new CreditTransaction(date, "Credit Sale", items, amount, currentDebt));
+        history.add(new Creditpurchase(date, amount, currentDebt, items));
         return true;
     }
 
@@ -50,8 +63,7 @@ public class CreditAccount {
             return false;
         }
         currentDebt -= amount;
-        String details = method + (ref != null && !ref.isEmpty() ? " (Ref: " + ref + ")" : "");
-        history.add(new CreditTransaction(date, "Repayment", details, amount, currentDebt));
+        history.add(new CreditRepayment(date, amount, currentDebt, method, ref));
         return true;
     }
 }
