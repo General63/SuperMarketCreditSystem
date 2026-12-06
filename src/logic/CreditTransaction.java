@@ -1,14 +1,37 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package logic;
 
-/**
- *
- * @author user
- */
+public class CreditTransaction {
+    private String date;
+    private String type;
+    private String details;
+    private double amount;
+    private double balanceAfter;
 
-public abstract class CreditTransaction {
-    
+    public CreditTransaction(String date, String type, String details, double amount, double balanceAfter) {
+        this.date = date;
+        this.type = type;
+        this.details = details;
+        this.amount = amount;
+        this.balanceAfter = balanceAfter;
+    }
+
+    public String getDate() {
+        return date;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public String getDetails() {
+        return details;
+    }
+
+    public double getAmount() {
+        return amount;
+    }
+
+    public double getBalanceAfter() {
+        return balanceAfter;
+    }
 }
