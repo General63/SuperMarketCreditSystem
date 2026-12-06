@@ -1,63 +1,52 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package logic;
 
-/**
- *
- * @author Administrator
- */
-import dao.CreditDAO;
-import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
 public class CreditManager {
-    private CreditDAO dao = new CreditDAO();
-  private ArrayList<CreditAccount> accounts = new ArrayList<>();
-    public CreditAccount findByNationalId(String nationalId){
-        return dao.findAccountByNationalId(nationalId);
-    
-    }
-    public boolean registerNewAccount(String nationalId, String name,String phone ,double limit){
-        if (findByNationalId(nationalId) !=null){
-            return false;
-        }
-        Customer newCustomer = new Customer(nationalId, name,phone);
-        CreditAccount newAccount = new CreditAccount(newCustomer,limit);
-        return dao.insertNewAccount(newAccount);
-       
-    }
-    public boolean recordCreditPurchase(String nationalId, String items, double amount,String date){
-     CreditAccount acc = findByNationalId(nationalId);
-     if (acc==null){
-         return false;
-     }
-     boolean ok = acc.recordPurchase(items, amount, date);
-     if(ok){
-     CreditTransaction tx = acc.getHistory().get(acc.getHistory().size()-1);
-     return dao.saveTransactionAndUpdateBalance(nationalId, tx, acc.getCurrentBalance());
-     }
-     return false;
-    }
-    public boolean recordCustomerRepayment(String nationalId, double amount,String method,String ref,String date){
-       CreditAccount acc = findByNationalId(nationalId);
-       if (acc==null){
-           return false;
-       }
-      boolean ok = acc.recordRepayment(amount,method,ref, date);
-     if(ok){
-     CreditTransaction tx = acc.getHistory().get(acc.getHistory().size()-1);
-     return dao.saveTransactionAndUpdateBalance(nationalId, tx, acc.getCurrentBalance()); 
-       
-    } 
-       return false;
-    }
-   
-    public double getTotalShopCreditOwed(){
-        double total = 0.0;
-        return dao.getTotalShopDebt();
-        
-    }
-        
-        
+    private Map<String, CreditAccount> accounts = new HashMap<>();
+
+    // 3-argument version (used by CreditDashboardUI)
+    public void registerNewAccount(String nationalId, String fullName, double creditLimit) {
+        registerNewAccount(nationalId, fullName, "", creditLimit);
     }
 
+    // 4-argument version returning boolean (used by DaoTest)
+    public boolean registerNewAccount(String nationalId, String fullName, String phoneNumber, double creditLimit) {
+        if (accounts.containsKey(nationalId)) {
+            return false;
+        }
+        Customer customer = new Customer(nationalId, fullName, phoneNumber);
+        CreditAccount account = new CreditAccount(customer, creditLimit);
+        accounts.put(nationalId, account);
+        return true;
+    }
+
+    public CreditAccount findByNationalId(String nationalId) {
+        return accounts.get(nationalId);
+    }
+
+    public boolean recordCreditPurchase(String nationalId, String items, double amount, String date) {
+        CreditAccount account = findByNationalId(nationalId);
+        if (account == null) {
+            return false;
+        }
+        return account.recordPurchase(items, amount, date);
+    }
+
+    public boolean recordCustomerRepayment(String nationalId, double amount, String method, String ref, String date) {
+        CreditAccount account = findByNationalId(nationalId);
+        if (account == null) {
+            return false;
+        }
+        return account.recordRepayment(amount, method, ref, date);
+    }
+
+    public double getTotalShopCreditOwed() {
+        double total = 0.0;
+        for (CreditAccount acc : accounts.values()) {
+            total += acc.getCurrentDebt();
+        }
+        return total;
+    }
+}

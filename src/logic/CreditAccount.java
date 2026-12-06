@@ -1,71 +1,69 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package logic;
 
-/**
- *
- * @author Administrator
- */
 import java.util.ArrayList;
+import java.util.List;
 
 public class CreditAccount {
     private Customer customer;
     private double creditLimit;
-    private double currentBalance;
-    private ArrayList<CreditTransaction> history;
-    
-    //BRANDNEW ACCOUNT
-    public CreditAccount(Customer customer, double creditLimit){
-        this.customer=customer;
-        this.creditLimit=creditLimit;
-        this.currentBalance=0.0;
-        this.history=new ArrayList<>();
+    private double currentDebt;
+    private List<CreditTransaction> history;
+
+    // 2-argument constructor (used when registering a new customer)
+    public CreditAccount(Customer customer, double creditLimit) {
+        this.customer = customer;
+        this.creditLimit = creditLimit;
+        this.currentDebt = 0.0;
+        this.history = new ArrayList<>();
     }
-    //EXISTING ACCOUNT
-    public CreditAccount(Customer customer, double creditLimit, double currentBalance, ArrayList<CreditTransaction>history){
-        this.customer=customer;
-        this.creditLimit=creditLimit;
-        this.currentBalance=currentBalance;
-        this.history=history;
+
+    // 4-argument constructor (used by CreditDAO when loading from MySQL)
+    public CreditAccount(Customer customer, double creditLimit, double currentDebt, List<CreditTransaction> history) {
+        this.customer = customer;
+        this.creditLimit = creditLimit;
+        this.currentDebt = currentDebt;
+        this.history = (history != null) ? history : new ArrayList<>();
     }
-    public double getAvailableCredit(){
-        return creditLimit-currentBalance;
-         }
-    public boolean canBorrow(double amount){
-        return amount>0 &&(currentBalance + amount)<=creditLimit;
-    }public boolean recordPurchase(String items, double amount,String date){
-        if (!canBorrow(amount)){
-            return false;
-        }
-        currentBalance+= amount;
-        Creditpurchase p = new Creditpurchase(date,amount,currentBalance,items);
-        history.add(p);
-        return true;
-    }
-    public boolean recordRepayment(double amount,String method,String ref,String date){
-        if (amount<=0 || amount > currentBalance){
-            return false;
-        }
-        currentBalance -= amount;
-        CreditRepayment r = new CreditRepayment(date, amount, currentBalance, method,ref);
-        history.add(r);
-        return true;
-    }
-    public Customer getCustomer(){
+
+    public Customer getCustomer() {
         return customer;
     }
-    public double getCreditLimit(){
+
+    public double getCreditLimit() {
         return creditLimit;
     }
-    public double getCurrentBalance(){
-        return currentBalance;
+
+    public double getCurrentDebt() {
+        return currentDebt;
     }
-    public ArrayList<CreditTransaction> getHistory(){
+
+    public double getCurrentBalance() {
+        return currentDebt;
+    }
+
+    public double getAvailableCredit() {
+        return creditLimit - currentDebt;
+    }
+
+    public List<CreditTransaction> getHistory() {
         return history;
     }
-    }
-    
-    
 
+    public boolean recordPurchase(String items, double amount, String date) {
+        if (amount <= 0 || amount > getAvailableCredit()) {
+            return false;
+        }
+        currentDebt += amount;
+        history.add(new Creditpurchase(date, amount, currentDebt, items));
+        return true;
+    }
+
+    public boolean recordRepayment(double amount, String method, String ref, String date) {
+        if (amount <= 0 || amount > currentDebt) {
+            return false;
+        }
+        currentDebt -= amount;
+        history.add(new CreditRepayment(date, amount, currentDebt, method, ref));
+        return true;
+    }
+}

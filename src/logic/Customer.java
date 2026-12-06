@@ -1,45 +1,50 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package logic;
 
-/**
- *
- * @author user
- */
 public class Customer {
     private String nationalId;
     private String fullName;
     private String phoneNumber;
 
-   //these are constructors
-    public Customer(String nationalId, String fullName, String phoneNumber) {
-     if(fullName == null || fullName.equals("") ||nationalId == null || nationalId.equals("")){
-         throw new IllegalArgumentException("Name and national Id required");
-     }
-        
-        
-        this.nationalId = nationalId;
-        this.fullName = fullName;
-        this.phoneNumber = phoneNumber;
+    // 2-argument constructor (used by your UI)
+    public Customer(String nationalId, String fullName) {
+        this(nationalId, fullName, "");
     }
 
-    public void setnationalId(String nationalId) {
-        if(nationalId == null || nationalId.equals("")){
-            throw new IllegalArgumentException("Phone number required");
+    // 3-argument constructor (used by CreditDAO)
+    public Customer(String nationalId, String fullName, String phoneNumber) {
+        if (nationalId == null || nationalId.trim().isEmpty()) {
+            throw new IllegalArgumentException("National ID required");
         }
         this.nationalId = nationalId;
+        this.fullName = fullName;
+        this.phoneNumber = (phoneNumber != null) ? phoneNumber : "";
     }
 
+    public String getNationalId() {
+        return nationalId;
+    }
+
+    // Lowercase 'n' alias required by CreditDAO
     public String getnationalId() {
         return nationalId;
+    }
+
+    public void setNationalId(String nationalId) {
+        if (nationalId == null || nationalId.trim().isEmpty()) {
+            throw new IllegalArgumentException("National ID required");
+        }
+        this.nationalId = nationalId;
     }
 
     public String getFullName() {
         return fullName;
     }
 
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    // Lowercase 'p' alias required by CreditDAO
     public String getphoneNumber() {
         return phoneNumber;
     }
