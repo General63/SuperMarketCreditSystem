@@ -33,5 +33,21 @@ System.out.println("   Transactions count: " + loaded.getHistory().size());
 
 // 4. Test total shop debt
 System.out.println("4. Total Shop Debt: " + dao.getTotalShopDebt());
-    }
+    
+    
+    CreditManager manager = new CreditManager();
+
+boolean reg = manager.registerNewAccount("98765432", "Mary Wanjiku", "0722000111", 10000.0);
+System.out.println("Manager Registered Mary: " + reg);
+
+boolean pur = manager.recordCreditPurchase("98765432", "Maize Flour 2kg, Milk", 850.0, "2026-12-06");
+System.out.println("Manager Recorded Purchase: " + pur);
+
+boolean rep = manager.recordCustomerRepayment("98765432", 350.0, "M-Pesa", "QWE123XYZ", "2026-12-06");
+System.out.println("Manager Recorded Repayment: " + rep);
+
+CreditAccount mary = manager.findByNationalId("98765432");
+System.out.println("Mary's Remaining Balance: " + mary.getCurrentBalance());
+System.out.println("Updated Total Shop Debt: " + manager.getTotalShopCreditOwed());
+}
 }
