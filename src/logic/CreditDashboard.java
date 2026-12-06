@@ -1,4 +1,6 @@
-package supermarket.ui;
+package logic;
+
+
 
 import java.awt.*;
 import java.time.LocalDate;
