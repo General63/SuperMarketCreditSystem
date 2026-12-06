@@ -8,17 +8,14 @@ package logic;
  *
  * @author Administrator
  */
+import dao.CreditDAO;
 import java.util.ArrayList;
 public class CreditManager {
+    private CreditDAO dao = new CreditDAO();
   private ArrayList<CreditAccount> accounts = new ArrayList<>();
     public CreditAccount findByNationalId(String nationalId){
-        for (CreditAccount acc : accounts){
-            if(acc.getCustomer().getnationalId().equals(nationalId)){
-                return acc;
-                
-           }
-        }
-    return null;
+        return dao.findAccountByNationalId(nationalId);
+    
     }
     public boolean registerNewAccount(String nationalId, String name,String phone ,double limit){
         if (findByNationalId(nationalId) !=null){
@@ -26,29 +23,39 @@ public class CreditManager {
         }
         Customer newCustomer = new Customer(nationalId, name,phone);
         CreditAccount newAccount = new CreditAccount(newCustomer,limit);
-        accounts.add(newAccount);
-        return true;
+        return dao.insertNewAccount(newAccount);
+       
     }
     public boolean recordCreditPurchase(String nationalId, String items, double amount,String date){
      CreditAccount acc = findByNationalId(nationalId);
      if (acc==null){
          return false;
      }
-     return acc.recordPurchase(items, amount, date);
+     boolean ok = acc.recordPurchase(items, amount, date);
+     if(ok){
+     CreditTransaction tx = acc.getHistory().get(acc.getHistory().size()-1);
+     return dao.saveTransactionAndUpdateBalance(nationalId, tx, acc.getCurrentBalance());
+     }
+     return false;
     }
     public boolean recordCustomerRepayment(String nationalId, double amount,String method,String ref,String date){
        CreditAccount acc = findByNationalId(nationalId);
        if (acc==null){
            return false;
        }
-       return acc.recordRepayment(amount, method, ref,date);
+      boolean ok = acc.recordRepayment(amount,method,ref, date);
+     if(ok){
+     CreditTransaction tx = acc.getHistory().get(acc.getHistory().size()-1);
+     return dao.saveTransactionAndUpdateBalance(nationalId, tx, acc.getCurrentBalance()); 
+       
     } 
+       return false;
+    }
+   
     public double getTotalShopCreditOwed(){
         double total = 0.0;
-        for(CreditAccount acc: accounts){
-            total+=acc.getCurrentBalance();
-        }
-        return total;
+        return dao.getTotalShopDebt();
+        
     }
         
         
