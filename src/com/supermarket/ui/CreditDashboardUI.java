@@ -10,13 +10,14 @@ import logic.*;
 
 public class CreditDashboardUI extends JFrame {
 
-    private CreditManager manager = new CreditManager();
-    private CreditAccount activeAccount = null;
+    private CreditManager manager;
+    private CreditAccount activeAccount;
 
     // Zone 1: Top Search Bar
     private JTextField txtSearchNationalId = new JTextField(15);
     private JButton btnSearch = new JButton("Search");
     private JButton btnNewCustomer = new JButton("New Customer");
+    private JButton btnLogout = new JButton("Logout");
 
     // Zone 2: Customer Balance Card
     private JLabel lblName = new JLabel("---");
@@ -36,8 +37,25 @@ public class CreditDashboardUI extends JFrame {
 
     private JTable tblHistory;
 
+    // Constructor 1: Default standalone constructor
     public CreditDashboardUI() {
-        setTitle("Supermarket Credit Management System");
+        this(new CreditManager(), null);
+    }
+
+    // Constructor 2: Full constructor accepting the shared CreditManager and logged-in CreditAccount
+    public CreditDashboardUI(CreditManager sharedManager, CreditAccount loggedInAccount) {
+        this.manager = (sharedManager != null) ? sharedManager : new CreditManager();
+        this.activeAccount = loggedInAccount;
+
+        // Pull logged-in user's name for the window title if available
+        if (this.activeAccount != null) {
+            String fullName = this.activeAccount.getCustomer().getFullName();
+            setTitle("Supermarket Credit Management System - Logged in as: " + fullName);
+            txtSearchNationalId.setText(this.activeAccount.getCustomer().getNationalId());
+        } else {
+            setTitle("Supermarket Credit Management System");
+        }
+
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(860, 560);
         setLocationRelativeTo(null);
@@ -51,6 +69,7 @@ public class CreditDashboardUI extends JFrame {
         topPanel.add(new JLabel("National ID:"));
         topPanel.add(txtSearchNationalId);
         topPanel.add(btnSearch);
+        topPanel.add(btnLogout);
         add(topPanel, BorderLayout.NORTH);
 
         // --- CENTER WRAPPER (ZONE 2 + ZONE 3) ---
@@ -140,6 +159,7 @@ public class CreditDashboardUI extends JFrame {
         btnNewCustomer.addActionListener(e -> handleNewCustomer());
         btnSearch.addActionListener(e -> handleSearch());
         txtSearchNationalId.addActionListener(e -> handleSearch());
+        btnLogout.addActionListener(e -> handleLogout());
         btnConfirmSale.addActionListener(e -> handleCreditSale());
         btnConfirmPayment.addActionListener(e -> handleRepayment());
 
@@ -223,6 +243,11 @@ public class CreditDashboardUI extends JFrame {
         refreshScreen();
     }
 
+    private void handleLogout() {
+        new LoginUI().setVisible(true);
+        this.dispose();
+    }
+
     private void handleCreditSale() {
         if (activeAccount == null) return;
 
@@ -291,6 +316,6 @@ public class CreditDashboardUI extends JFrame {
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new CreditDashboardUI().setVisible(true));
+        SwingUtilities.invokeLater(() -> new LoginUI().setVisible(true));
     }
 }
