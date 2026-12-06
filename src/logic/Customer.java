@@ -4,48 +4,33 @@ public class Customer {
     private String nationalId;
     private String fullName;
     private String phoneNumber;
+    private String password;
 
-    // 2-argument constructor (used by your UI)
     public Customer(String nationalId, String fullName) {
-        this(nationalId, fullName, "");
+        this(nationalId, fullName, "", "1234");
     }
 
-    // 3-argument constructor (used by CreditDAO)
     public Customer(String nationalId, String fullName, String phoneNumber) {
+        this(nationalId, fullName, phoneNumber, "1234");
+    }
+
+    public Customer(String nationalId, String fullName, String phoneNumber, String password) {
         if (nationalId == null || nationalId.trim().isEmpty()) {
             throw new IllegalArgumentException("National ID required");
         }
         this.nationalId = nationalId;
         this.fullName = fullName;
         this.phoneNumber = (phoneNumber != null) ? phoneNumber : "";
+        this.password = (password != null && !password.isEmpty()) ? password : "1234";
     }
 
-    public String getNationalId() {
-        return nationalId;
-    }
+    public String getNationalId() { return nationalId; }
+    public String getnationalId() { return nationalId; }
+    public String getFullName() { return fullName; }
+    public String getPhoneNumber() { return phoneNumber; }
+    public String getphoneNumber() { return phoneNumber; }
 
-    // Lowercase 'n' alias required by CreditDAO
-    public String getnationalId() {
-        return nationalId;
-    }
-
-    public void setNationalId(String nationalId) {
-        if (nationalId == null || nationalId.trim().isEmpty()) {
-            throw new IllegalArgumentException("National ID required");
-        }
-        this.nationalId = nationalId;
-    }
-
-    public String getFullName() {
-        return fullName;
-    }
-
-    public String getPhoneNumber() {
-        return phoneNumber;
-    }
-
-    // Lowercase 'p' alias required by CreditDAO
-    public String getphoneNumber() {
-        return phoneNumber;
+    public boolean checkPassword(String inputPassword) {
+        return this.password.equals(inputPassword);
     }
 }
