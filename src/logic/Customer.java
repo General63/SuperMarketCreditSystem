@@ -9,38 +9,38 @@ package logic;
  * @author user
  */
 public class Customer {
-    private String customerId;
+    private String nationalId;
     private String fullName;
     private String phoneNumber;
 
    //these are constructors
-    public Customer(String customerId, String fullName, String phoneNumber) {
-     if(fullName == null || fullName.equals("") ||phoneNumber == null || phoneNumber.equals("")){
-         throw new IllegalArgumentException("Name and phone number required");
+    public Customer(String nationalId, String fullName, String phoneNumber) {
+     if(fullName == null || fullName.equals("") ||nationalId == null || nationalId.equals("")){
+         throw new IllegalArgumentException("Name and national Id required");
      }
         
         
-        this.customerId = customerId;
+        this.nationalId = nationalId;
         this.fullName = fullName;
         this.phoneNumber = phoneNumber;
     }
 
-    public void setPhoneNumber(String phoneNumber) {
-        if(phoneNumber == null || phoneNumber.equals("")){
+    public void setnationalId(String nationalId) {
+        if(nationalId == null || nationalId.equals("")){
             throw new IllegalArgumentException("Phone number required");
         }
-        this.phoneNumber = phoneNumber;
+        this.nationalId = nationalId;
     }
 
-    public String getCustomerId() {
-        return customerId;
+    public String getnationalId() {
+        return nationalId;
     }
 
     public String getFullName() {
         return fullName;
     }
 
-    public String getPhoneNumber() {
+    public String getphoneNumber() {
         return phoneNumber;
     }
 }
